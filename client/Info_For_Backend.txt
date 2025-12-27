@@ -1,0 +1,166 @@
+# 🧩 LOCAL CHAT SYSTEM — CLIENT FRONTEND (FINAL SPEC)
+
+## 📦 OVERVIEW
+A **Qt-based GUI frontend** that lets two clients connect to a local server and exchange text messages.  
+This frontend demonstrates **OOP**, **networking**, and **JSON-based logging** (handled by the backend).
+
+---
+
+## 🧱 PROJECT STRUCTURE
+OOPS Project/
+│
+├── server/ ← (to be built next)
+│
+├── client/
+│ ├── CMakeLists.txt
+│ ├── main.cpp
+│ ├── mainwindow.h / .cpp
+│ ├── createchatdialog.h / .cpp
+│ ├── joinchatdialog.h / .cpp
+│ ├── chatwindow.h / .cpp
+│ ├── client.h / .cpp
+│ └── utils/
+│ ├── chatid_generator.h / .cpp
+│ └── timestamp.h / .cpp
+│
+└── chats/ ← server JSON logs (chat_<id>.json)
+
+
+---
+
+## 🖥️ CLIENT FRONTEND SUMMARY
+
+### **1️⃣ Main UI**
+- **MainWindow** shows:
+[ Create Chat ] [ Join Chat ]
+- Each button opens a dialog:
+- **Create Chat** → generates a unique Chat ID (e.g., `ABX93`).
+- **Join Chat** → prompts for Chat ID and server IP.
+
+---
+
+### **2️⃣ CreateChatDialog**
+- Generates Chat Code via:
+```cpp
+ChatIdGenerator::generate(5);
+Displays IP field (default: 192.168.137.1:8080).
+
+On Start Chat:
+- Creates a Client instance.
+- Connects to the server.
+- Sends CREATE:<chat_id> once connected.
+- Waits for CHATJOINED:<chat_id> or JOINED:<chat_id> from the server.
+- Opens ChatWindow.
+
+3️⃣ JoinChatDialog
+
+Accepts:
+- Server IP and port.
+- Chat Code.
+
+On Join:
+- Creates a Client.
+- Connects to the server.
+- Sends JOIN:<chat_id> once connected.
+- Waits for server confirmation.
+- Opens ChatWindow.
+
+4️⃣ ChatWindow
+
+Displays:
+- Scrollable message list (QListWidget)
+- Input field + Send button
+- Chat ID label
+Behavior:
+- Sends messages as MSG:<chat_id>:<text>.
+- Displays messages received as MSG:<sender>:<text>.
+- Uses Client signals for:
+  - messageReceived
+  - infoMessage
+  - connectedToServer
+  - disconnectedFromServer
+
+5️⃣ Client Class (Networking Layer)
+
+Handles the TCP connection (QTcpSocket) and protocol between client and server.
+
+Client Action       Message Sent to Server
+Create Chat     CREATE:<chat_id>
+Join Chat	JOIN:<chat_id>
+Send Message	MSG:<chat_id>:<text>
+Server Reply	Meaning
+INFO:<text>    Informational message
+JOINED:<chat_id> or CHATJOINED:<chat_id>	Chat successfully joined
+MSG:<sender>:<text>    Forwarded chat message
+
+6️⃣ Utility Modules
+🧮 ChatIdGenerator
+
+Generates unique alphanumeric 5-character chat codes.
+
+QString ChatIdGenerator::generate(int n) {
+    const QString chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    QString out;
+    for (int i = 0; i < n; ++i)
+        out.append(chars.at(QRandomGenerator::global()->bounded(chars.size())));
+    return out;
+}
+
+🕒 Timestamp
+
+Generates ISO UTC timestamps:
+
+QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+
+⚙️ BUILD & RUN INSTRUCTIONS
+Configure & Build
+cd client
+mkdir build
+cd build
+cmake -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH="C:/Qt/6.8.3/mingw_64" ..
+cmake --build .
+
+Output binary:
+client/build/client.exe
+
+Run two instances of client.exe:
+One client → Create Chat
+Other client → Join Chat (using the same Chat Code)
+
+🧠 BACKEND (SERVER) REQUIREMENTS
+
+The server must:
+Accept TCP connections on 0.0.0.0:8080 or 192.168.137.1:8080.
+Handle exactly 2 clients per Chat ID.
+
+Maintain a mapping:
+chat_id → [clientA, clientB]
+
+Interpret these commands:
+Command	Action
+CREATE:<chat_id>	Register a new chat session.
+JOIN:<chat_id>	Join existing chat session.
+MSG:<chat_id>:<text>	Relay message to the other participant.
+
+Server replies (expected format):
+
+Reply	Description
+INFO:<text>    Informational response.
+CHATJOINED:<chat_id> or JOINED:<chat_id>    Chat successfully paired.
+MSG:<sender>:<text>    Message forwarded between clients.
+
+Log chat messages to a JSON file:
+{
+  "chat_id": "ABX93",
+  "messages": [
+    {"sender": "A", "text": "Hello"},
+    {"sender": "B", "text": "Hi!"}
+  ]
+}
+Create one log per chat in:
+
+/chats/chat_<id>.json
+
+🧱 REQUIRED QT MODULES
+Add to CMakeLists.txt:
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network)

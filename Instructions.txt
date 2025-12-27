@@ -1,0 +1,248 @@
+=============================
+LOCAL CHAT SYSTEM (OOPS PROJECT)
+=============================
+
+📦 PROJECT SUMMARY:
+-------------------
+A simplified local chat system built in C++ using OOP principles.
+Your laptop will act as a local server (via hotspot or Wi-Fi LAN),
+and other clients (laptops) will connect using the generated chat link or code.
+
+Messages are text-only and exchanged turn-by-turn.
+Each chat is identified by a unique Chat ID (code) and stored in a JSON file.
+The purpose is to demonstrate OOP, networking, and frontend integration —
+not to simulate a real-time messaging service.
+
+=============================
+CORE MODULES TO IMPLEMENT
+=============================
+
+1️⃣ SERVER MODULE
+-----------------
+- Role: Acts as the central relay for forwarding messages between two clients.
+- Responsibilities:
+  - Accept exactly 2 client connections for a given Chat ID.
+  - Maintain a mapping of active Chat IDs → connected users.
+  - Sequentially receive a message from one client and send to the other.
+  - Log every message (sender, receiver, text, timestamp) to JSON.
+  - Show logs on console (e.g., “UserA → UserB: <message>”).
+
+- Technical Requirements:
+  - Bind to IP `0.0.0.0` or `192.168.137.1` (if hotspot mode is used).
+  - Port: 8080 (configurable).
+  - Blocking sockets allowed (since chat is turn-based).
+  - Write messages to `chat_<id>.json`.
+  - Create chat record when a new Chat ID is registered.
+
+- OOP Class Suggestion:
+  class Server;
+  class ChatRoom;
+  class Logger;
+
+----------------------------------------------------
+
+2️⃣ CLIENT MODULE
+-----------------
+- Role: Represents each participant in the chat (Client A and Client B).
+- Responsibilities:
+  - Connect to the server using its IP and port.
+  - Option to “Create Chat” or “Join Chat”.
+  - Send messages entered by the user.
+  - Display messages received from the server in chat area.
+
+- Features:
+  - “Create Chat” → generates new Chat ID, registers it with the server.
+  - “Join Chat” → prompts for Chat Code and joins that chat room.
+  - Chat Code is a unique alphanumeric identifier for that conversation.
+  - Turn-based communication (one sends, then waits for reply).
+  - Disconnect gracefully at end of session.
+
+- Technical Requirements:
+  - Works over LAN or local hotspot.
+  - Max message length: 512 characters.
+  - Blocking I/O is acceptable.
+  - Single-threaded communication.
+
+- OOP Class Suggestion:
+  class Client;
+  class User;
+  class Message;
+  class ChatConnector;
+
+----------------------------------------------------
+
+3️⃣ JSON LOGGER MODULE
+----------------------
+- Role: Persist chat messages and metadata to JSON file.
+- Responsibilities:
+  - Generate unique chat_id when client creates chat.
+  - Append message objects like:
+    {
+      "chat_id": "ABX93",
+      "messages": [
+        {"sender": "A", "text": "Hello"},
+        {"sender": "B", "text": "Hi!"}
+      ]
+    }
+  - Automatically create a new JSON file for each chat session.
+  - Save logs after each message exchange.
+
+- Library: nlohmann/json (single-header library).
+
+- OOP Class Suggestion:
+  class Logger {
+      void appendMessage(string sender, string text);
+      void save();
+  };
+
+----------------------------------------------------
+
+4️⃣ FRONTEND UI MODULE
+----------------------
+- Technology: Qt (recommended) or Web (HTML/JS frontend served by C++).
+- Main Components:
+  - Entry screen with two buttons:
+      [ Create Chat ]   [ Join Chat ]
+  - Create Chat:
+      → Generates unique Chat Code (Chat ID).
+      → Displays code for sharing.
+      → Registers the chat with server.
+  - Join Chat:
+      → Prompts for Chat Code.
+      → Sends join request to server.
+      → Joins existing chat if valid.
+
+- After chat creation/join:
+  - Text input area for sending messages.
+  - “Send” button.
+  - Scrollable area showing conversation (chat bubbles or plain text).
+  - Chat ID label shown on screen.
+  - Different colors for sender/receiver messages.
+  - Text-only messages, no image/audio/media.
+  - Connection established automatically once Chat Code is valid.
+
+----------------------------------------------------
+
+5️⃣ UTILITY MODULES
+-------------------
+- Chat ID Generator → Generates unique codes (e.g., "ABX93", "C1F42").
+- Timestamp Generator → Adds message timestamps.
+- Config Loader → Reads server IP, port, etc.
+- Simple File Manager → Handles saving JSON logs.
+
+----------------------------------------------------
+
+=============================
+OOP DESIGN REQUIREMENTS
+=============================
+
+✅ Demonstrate the following OOP concepts clearly:
+
+- **Encapsulation:** Private data members, controlled access.
+- **Inheritance:** Base class `User` → derived `ClientUser`, `ServerUser`.
+- **Abstraction:** Abstract interface for communication handling.
+- **Polymorphism:** Overriding message display functions (UI vs console).
+- **Composition:** `ChatRoom` contains `User` and `Message` objects.
+- **File Handling:** JSON writing/reading.
+- **Exception Handling:** Catch socket or file I/O errors.
+
+----------------------------------------------------
+
+=============================
+CONSTRAINTS (ALLOWED SIMPLIFICATIONS)
+=============================
+
+1. Chat is **turn-based** — one sends, then the other replies.
+2. Message order = arrival order (no explicit ordering system).
+3. No retry or ACK mechanism.
+4. No threading, async, or parallelism.
+5. No reconnection/recovery — restart chat if disconnected.
+6. No multimedia (text-only).
+7. Max message length = 512 characters.
+8. Server runtime assumed stable (no crash handling needed).
+9. JSON writes are single-threaded (no race conditions).
+10. Focus on demonstration — not real-time scalability.
+
+----------------------------------------------------
+
+=============================
+CONNECTION & NETWORK SETUP
+=============================
+
+- The **server laptop** acts as a local server or Wi-Fi hotspot.
+- Server IP: `192.168.137.1` (Windows hotspot default).
+- Port: `8080`.
+- Bind to `0.0.0.0` to accept connections from all interfaces.
+
+**Connection Scenarios:**
+1. If using same Wi-Fi → all clients connect to `192.168.137.1:8080`.
+2. If using hotspot → clients connect using the same IP (offline, local only).
+
+----------------------------------------------------
+
+=============================
+KNOWN LIMITATIONS (ACCEPTED LIABILITIES)
+=============================
+
+- No disconnection recovery or reconnection logic.
+- Firewall may block the first connection (needs “Allow”).
+- Turn-based messaging only, not simultaneous.
+- JSON file grows linearly with messages (fine for short demo).
+- Blocking sockets mean UI pauses until message received (expected).
+- Only supports 2 clients per chat session.
+- Not designed for large-scale or real-time chatting.
+
+----------------------------------------------------
+
+=============================
+DEMONSTRATION FLOW
+=============================
+
+1. **Start Server** on Laptop A.
+   → “Server started on 192.168.137.1:8080”
+
+2. **Client A** opens app and clicks **Create Chat**.
+   → Chat Code generated (e.g., ABX93)
+   → Displays: “Share this code to connect.”
+
+3. **Client B** opens app and clicks **Join Chat**.
+   → Enters code “ABX93”.
+   → Server pairs both clients under Chat ID = ABX93.
+
+4. Client A sends: “Hey!”
+   → Server forwards to Client B.
+   → Logs in chat_ABX93.json.
+
+5. Client B replies: “Hi!”
+   → Server forwards to Client A.
+   → Logs update.
+
+6. **Demo Display:** Side-by-side:
+   - Server console (logs)
+   - Client A UI
+   - Client B UI
+
+7. **End Session:** Server closes sockets, chat saved.
+
+----------------------------------------------------
+
+=============================
+OUTPUT EXPECTATION
+=============================
+
+📁 Output Files:
+   /chats/chat_<id>.json
+
+🖥️ Display:
+   Two client UIs exchanging text messages through local server.
+
+🎯 Demonstration Focus:
+   - OOP structure and modularity
+   - Simple client-server communication
+   - Local JSON logging
+   - Functional, turn-based chat interface
+   - UI showcasing Create/Join chat logic
+
+=============================
+END OF SPECIFICATION
+=============================

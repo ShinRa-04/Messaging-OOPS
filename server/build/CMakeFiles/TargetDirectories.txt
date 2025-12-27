@@ -1,0 +1,3 @@
+C:/Projects/Messaging_OOPS_Gemini/server/build/CMakeFiles/server.dir
+C:/Projects/Messaging_OOPS_Gemini/server/build/CMakeFiles/edit_cache.dir
+C:/Projects/Messaging_OOPS_Gemini/server/build/CMakeFiles/rebuild_cache.dir

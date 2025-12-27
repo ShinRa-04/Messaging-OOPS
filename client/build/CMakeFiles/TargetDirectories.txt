@@ -1,0 +1,5 @@
+C:/Projects/Messaging_OOPS_Gemini/client/build/CMakeFiles/client.dir
+C:/Projects/Messaging_OOPS_Gemini/client/build/CMakeFiles/edit_cache.dir
+C:/Projects/Messaging_OOPS_Gemini/client/build/CMakeFiles/rebuild_cache.dir
+C:/Projects/Messaging_OOPS_Gemini/client/build/CMakeFiles/client_autogen_timestamp_deps.dir
+C:/Projects/Messaging_OOPS_Gemini/client/build/CMakeFiles/client_autogen.dir

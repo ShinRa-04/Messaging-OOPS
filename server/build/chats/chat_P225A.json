@@ -1,0 +1,40 @@
+{
+  "chat_id": "P225A",
+  "messages": [
+    {
+      "sender": "SYSTEM",
+      "text": "Chat session started.",
+      "timestamp": "2025-11-10T19:39:44.787Z"
+    },
+    {
+      "sender": "A",
+      "text": "hello",
+      "timestamp": "2025-11-10T19:39:52.213Z"
+    },
+    {
+      "sender": "B",
+      "text": "HI",
+      "timestamp": "2025-11-10T19:39:52.214Z"
+    },
+    {
+      "sender": "A",
+      "text": "hello",
+      "timestamp": "2025-11-10T19:39:55.314Z"
+    },
+    {
+      "sender": "B",
+      "text": "JUGIYFTRF",
+      "timestamp": "2025-11-10T19:39:59.246Z"
+    },
+    {
+      "sender": "A",
+      "text": "Are you ok ??",
+      "timestamp": "2025-11-10T19:40:05.279Z"
+    },
+    {
+      "sender": "B",
+      "text": "UOIGGF",
+      "timestamp": "2025-11-10T19:40:08.781Z"
+    }
+  ]
+}

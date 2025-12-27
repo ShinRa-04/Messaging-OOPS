@@ -1,0 +1,163 @@
+# 🧩 PLAN OF ACTION — CLIENT FRONTEND (Qt-Based)
+
+## 🎯 Goal:
+Create a Qt-based graphical interface for clients to:
+1. **Create or Join a Chat** using a Chat Code.  
+2. **Send and receive messages** (turn-based).  
+3. Display messages clearly with sender/receiver distinction.  
+
+---
+
+## 1️⃣ UI LAYOUT STRUCTURE
+
+### **MainWindow (Entry Screen)**
+- **Title:** “Local Chat System (Client)”
+- **Components:**
+  - App title label at top.
+  - Two buttons side-by-side:
+    - `Create Chat`
+    - `Join Chat`
+  - A footer label for status messages (e.g., “Waiting for connection…”).
+
+### **CreateChatDialog**
+- On clicking “Create Chat”:
+  - System generates a unique Chat ID (e.g., “ABX93”).
+  - Displays the generated Chat ID.
+  - Provides a “Start Chat” button to connect to the server.
+  - Shows a “Copy Code” option for sharing.
+
+### **JoinChatDialog**
+- On clicking “Join Chat”:
+  - Input field for entering Chat Code.
+  - “Join” button to connect to the server.
+  - “Back” button to return to the main screen.
+
+### **ChatWindow**
+- After connection is established:
+  - **Top Bar:** Shows Chat ID and connection status.
+  - **Scrollable Chat Area:** 
+    - Displays alternating message bubbles:
+      - Sent messages (right-aligned, light green)
+      - Received messages (left-aligned, light gray)
+  - **Bottom Input Bar:**
+    - Text input field (max 512 chars).
+    - “Send” button (disabled until it’s the user’s turn).
+
+---
+
+## 2️⃣ UI FLOW
+
+| Step | Action | Transition |
+|------|---------|------------|
+| 1 | Launch app | → MainWindow |
+| 2 | Click “Create Chat” | → CreateChatDialog |
+| 3 | Generate Chat ID, connect to server | → ChatWindow |
+| 4 | Other client clicks “Join Chat” | → JoinChatDialog → ChatWindow |
+| 5 | Server pairs both clients | → ChatWindow (chat enabled) |
+| 6 | Send & receive turn-based messages | ↔ ChatWindow updates |
+| 7 | Exit chat | → Disconnect gracefully, save log |
+
+---
+
+## 3️⃣ FRONTEND-BACKEND INTEGRATION
+
+### Communication Backend (Client.cpp)
+- Implement socket connection using `QTcpSocket`.
+- Manage message send/receive cycle (blocking acceptable).
+- Handle:
+  - `createChat(chat_id)`
+  - `joinChat(chat_id)`
+  - `sendMessage(text)`
+  - `receiveMessage()`
+
+### Integration with UI
+- UI buttons trigger client backend functions.
+- Signals/slots connect UI with networking:
+  - `sendButton.clicked → client.sendMessage(text)`
+  - `client.messageReceived → ChatWindow.displayMessage()`
+  - `client.connectionStatusChanged → UI.updateStatusLabel()`
+
+---
+
+## 4️⃣ DESIGN GUIDELINES
+
+- Modern Qt UI (use `QStackedWidget` for page transitions).
+- Consistent color palette:
+  - **Primary:** `#2C3E50`
+  - **Accent (sender bubble):** `#A3E4D7`
+  - **Receiver bubble:** `#D6DBDF`
+  - **Buttons:** Rounded corners, subtle shadows.
+- Font: `Segoe UI` / `Roboto`, 11pt.
+- Add small fade-in animation for message entries (optional).
+
+---
+
+## 5️⃣ FILE STRUCTURE
+
+client/
+├── main.cpp
+├── mainwindow.ui
+├── mainwindow.cpp
+├── mainwindow.h
+├── createchatdialog.ui
+├── createchatdialog.cpp
+├── createchatdialog.h
+├── joinchatdialog.ui
+├── joinchatdialog.cpp
+├── joinchatdialog.h
+├── chatwindow.ui
+├── chatwindow.cpp
+├── chatwindow.h
+├── client.cpp
+├── client.h
+└── utils/
+├── chatid_generator.cpp
+├── chatid_generator.h
+├── timestamp.cpp
+└── timestamp.h
+
+
+---
+
+## 6️⃣ CLASSES INVOLVED
+
+| Class | Responsibility |
+|-------|----------------|
+| `Client` | Manages connection, sending/receiving messages |
+| `Message` | Represents individual message (sender, text, timestamp) |
+| `ChatConnector` | Handles Create/Join logic and socket interaction |
+| `MainWindow` | Entry point UI |
+| `CreateChatDialog` | Displays generated Chat Code |
+| `JoinChatDialog` | Joins existing chat |
+| `ChatWindow` | Chat interface and display logic |
+
+---
+
+## 7️⃣ ERROR HANDLING
+- Show `QMessageBox` alerts for:
+  - Server unreachable.
+  - Invalid Chat Code.
+  - Connection dropped.
+- Graceful shutdown on exit (`socket->disconnectFromHost()`).
+
+---
+
+## 8️⃣ DEMONSTRATION FLOW
+
+1. Start server (C++).
+2. Run client A → click “Create Chat”.
+3. Run client B → click “Join Chat” with provided code.
+4. Exchange messages (turn-based).
+5. Verify logs in `/chats/chat_<id>.json`.
+
+---
+
+## ✅ Summary
+This frontend plan covers:
+- UI screens and transitions  
+- Socket-level integration with backend  
+- OOP class-based structure  
+- Error handling  
+- Design polish suitable for demonstration
+
+Once approved, the next step will be to **implement the full Qt frontend code (C++ + UI XML)**.

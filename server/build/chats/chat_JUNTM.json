@@ -1,0 +1,20 @@
+{
+  "chat_id": "JUNTM",
+  "messages": [
+    {
+      "sender": "SYSTEM",
+      "text": "Chat session started.",
+      "timestamp": "2025-11-11T04:26:50.017Z"
+    },
+    {
+      "sender": "A",
+      "text": "hello",
+      "timestamp": "2025-11-11T04:27:01.648Z"
+    },
+    {
+      "sender": "B",
+      "text": "hELLO",
+      "timestamp": "2025-11-11T04:27:05.957Z"
+    }
+  ]
+}
